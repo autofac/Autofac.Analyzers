@@ -5,12 +5,55 @@ namespace Autofac.Analyzers.Test;
 
 public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<DelegateRegistrationMissingAsAnalyzer>
 {
-    // No diagnostics expected to show up
     [Fact]
-    public async Task Analyze_EmptySource()
+    public async Task Analyze_AsCalledOnStoredRegistration()
     {
-        var test = @"";
+        var test = @"
+    using Autofac;
 
+    namespace MyAutofacApp
+    {
+        class Test
+        {
+            interface ITestService {}
+
+            class TestClass {}
+
+            void Run()
+            {
+                var builder = new ContainerBuilder();
+                var tracked = builder.Register(c => new TestClass());
+
+                tracked = tracked.SingleInstance();
+
+                tracked.As<ITestService>();
+            }
+        }
+    }";
+        await Verify(test);
+    }
+
+    [Fact]
+    public async Task Analyze_DelegateRegistrationWithAs()
+    {
+        var test = @"
+    using Autofac;
+
+    namespace MyAutofacApp
+    {
+        class Test
+        {
+            interface ITestService {}
+
+            class TestClass {}
+
+            void Run()
+            {
+                var builder = new ContainerBuilder();
+                builder.Register(c => new TestClass()).As<ITestService>();
+            }
+        }
+    }";
         await Verify(test);
     }
 
@@ -41,32 +84,17 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
         await Verify(test, expected);
     }
 
+    // No diagnostics expected to show up
     [Fact]
-    public async Task Analyze_DelegateRegistrationWithAs()
+    public async Task Analyze_EmptySource()
     {
-        var test = @"
-    using Autofac;
+        var test = @"";
 
-    namespace MyAutofacApp
-    {
-        class Test
-        {
-            interface ITestService {}
-
-            class TestClass {}
-
-            void Run()
-            {
-                var builder = new ContainerBuilder();
-                builder.Register(c => new TestClass()).As<ITestService>();
-            }
-        }
-    }";
         await Verify(test);
     }
 
     [Fact]
-    public async Task Analyze_AsCalledOnStoredRegistration()
+    public async Task Analyze_ReassignedRegistrationBothHaveAs()
     {
         var test = @"
     using Autofac;
@@ -82,9 +110,9 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
             void Run()
             {
                 var builder = new ContainerBuilder();
-                var tracked = builder.Register(c => new TestClass());
+                var tracked = builder.Register(c => new TestClass()).As<ITestService>();
 
-                tracked = tracked.SingleInstance();
+                tracked = builder.Register(c => new TestClass());
 
                 tracked.As<ITestService>();
             }
@@ -159,33 +187,5 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
                                   .WithLocation(19, 27);
 
         await Verify(test, expected);
-    }
-
-    [Fact]
-    public async Task Analyze_ReassignedRegistrationBothHaveAs()
-    {
-        var test = @"
-    using Autofac;
-
-    namespace MyAutofacApp
-    {
-        class Test
-        {
-            interface ITestService {}
-
-            class TestClass {}
-
-            void Run()
-            {
-                var builder = new ContainerBuilder();
-                var tracked = builder.Register(c => new TestClass()).As<ITestService>();
-
-                tracked = builder.Register(c => new TestClass());
-
-                tracked.As<ITestService>();
-            }
-        }
-    }";
-        await Verify(test);
     }
 }
