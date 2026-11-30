@@ -1,14 +1,14 @@
 ﻿// Copyright (c) Autofac Project. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using Autofac.Analyzers.Tests.Helpers;
+using Autofac.Analyzers.Test.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Testing.Verifiers;
 
-namespace Autofac.Analyzers.Tests;
+namespace Autofac.Analyzers.Test;
 
 /// <summary>
 /// Superclass of all Unit Tests for DiagnosticAnalyzers.

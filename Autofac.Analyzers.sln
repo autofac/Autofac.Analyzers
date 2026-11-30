@@ -5,7 +5,7 @@ VisualStudioVersion = 16.0.29613.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Autofac.Analyzers", "src\Autofac.Analyzers\Autofac.Analyzers.csproj", "{6D0B5931-A79E-41C3-8BF8-2077A196FD0A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Autofac.Analyzers.Tests", "test\Autofac.Analyzers.Tests\Autofac.Analyzers.Tests.csproj", "{3A087C17-E44E-4256-ACF1-7637B7ECF715}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Autofac.Analyzers.Test", "test\Autofac.Analyzers.Test\Autofac.Analyzers.Test.csproj", "{3A087C17-E44E-4256-ACF1-7637B7ECF715}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{EF4CB985-046A-40D7-967F-F57DC24C0F66}"
 EndProject

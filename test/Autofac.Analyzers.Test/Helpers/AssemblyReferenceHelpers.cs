@@ -4,7 +4,7 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 
-namespace Autofac.Analyzers.Tests.Helpers;
+namespace Autofac.Analyzers.Test.Helpers;
 
 internal class AssemblyReferenceHelpers
 {

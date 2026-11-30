@@ -3,4 +3,4 @@
 
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("Autofac.Analyzers.Tests")]
+[assembly: InternalsVisibleTo("Autofac.Analyzers.Test")]
