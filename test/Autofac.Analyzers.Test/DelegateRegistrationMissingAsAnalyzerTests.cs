@@ -7,7 +7,7 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
 {
     // No diagnostics expected to show up
     [Fact]
-    public async Task EmptyContentNoDiagnostics()
+    public async Task Analyze_EmptySource()
     {
         var test = @"";
 
@@ -16,7 +16,7 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
 
     // Diagnostic and CodeFix both triggered and checked for
     [Fact]
-    public async Task RaisesDiagnosticForMissingCall()
+    public async Task Analyze_DelegateRegistrationWithoutAs()
     {
         var test = @"
     using Autofac;
@@ -42,7 +42,7 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
     }
 
     [Fact]
-    public async Task NoDiagnosticIfAsCallIsPresent()
+    public async Task Analyze_DelegateRegistrationWithAs()
     {
         var test = @"
     using Autofac;
@@ -66,7 +66,7 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
     }
 
     [Fact]
-    public async Task CanTrackRegistrationObject()
+    public async Task Analyze_AsCalledOnStoredRegistration()
     {
         var test = @"
     using Autofac;
@@ -94,7 +94,7 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
     }
 
     [Fact]
-    public async Task CanRaiseIssueWithFirstReAssignedBuilder()
+    public async Task Analyze_ReassignedRegistrationFirstLacksAs()
     {
         var test = @"
     using Autofac;
@@ -128,7 +128,7 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
     }
 
     [Fact]
-    public async Task CanRaiseIssueWithSecondReAssignedBuilder()
+    public async Task Analyze_ReassignedRegistrationSecondLacksAs()
     {
         var test = @"
     using Autofac;
@@ -162,7 +162,7 @@ public class DelegateRegistrationMissingAsAnalyzerTests : BaseDiagnosticTest<Del
     }
 
     [Fact]
-    public async Task CanTrackReAssignedBuilder()
+    public async Task Analyze_ReassignedRegistrationBothHaveAs()
     {
         var test = @"
     using Autofac;
