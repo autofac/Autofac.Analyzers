@@ -35,19 +35,12 @@ public class BaseDiagnosticTest<TAnalyzer>
     {
         public Test()
         {
-            SolutionTransforms.Add((solution, projId) =>
-            {
-                solution = solution.AddMetadataReferences(projId, new[]
-                {
-                    AssemblyReferenceHelpers.SystemRuntimeReference,
-                    AssemblyReferenceHelpers.NetStandardReference,
-
-                    // AssemblyReferenceHelpers.SystemRuntimeExtensionsReference,
-                    AssemblyReferenceHelpers.AutofacReference,
-                });
-
-                return solution;
-            });
+            // Autofac's net10.0 build needs net10.0 reference assemblies to compile against.
+            ReferenceAssemblies = new ReferenceAssemblies(
+                "net10.0",
+                new PackageIdentity("Microsoft.NETCore.App.Ref", "10.0.0"),
+                Path.Combine("ref", "net10.0"));
+            SolutionTransforms.Add((solution, projId) => solution.AddMetadataReference(projId, AssemblyReferenceHelpers.AutofacReference));
 
             // xunit diagnostics are reported in both normal and generated code
             TestBehaviors |= TestBehaviors.SkipGeneratedCodeCheck;
