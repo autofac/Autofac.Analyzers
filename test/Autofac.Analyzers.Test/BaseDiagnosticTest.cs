@@ -6,7 +6,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
-using Microsoft.CodeAnalysis.Testing.Verifiers;
 
 namespace Autofac.Analyzers.Test;
 
@@ -16,18 +15,6 @@ namespace Autofac.Analyzers.Test;
 public class BaseDiagnosticTest<TAnalyzer>
     where TAnalyzer : DiagnosticAnalyzer, new()
 {
-    [Obsolete]
-    protected DiagnosticResult Diagnostic()
-    {
-        return CSharpCodeFixVerifier<TAnalyzer, EmptyCodeFixProvider, XUnitVerifier>.Diagnostic();
-    }
-
-    [Obsolete]
-    protected DiagnosticResult Diagnostic(string diagnosticId)
-    {
-        return CSharpCodeFixVerifier<TAnalyzer, EmptyCodeFixProvider, XUnitVerifier>.Diagnostic(diagnosticId);
-    }
-
     protected DiagnosticResult Diagnostic(DiagnosticDescriptor descriptor)
     {
         return new DiagnosticResult(descriptor);
@@ -44,24 +31,16 @@ public class BaseDiagnosticTest<TAnalyzer>
         await test.RunAsync();
     }
 
-    [Obsolete]
-    private class Test : CSharpCodeFixTest<TAnalyzer, EmptyCodeFixProvider, XUnitVerifier>
+    private class Test : CSharpCodeFixTest<TAnalyzer, EmptyCodeFixProvider, DefaultVerifier>
     {
         public Test()
         {
-            SolutionTransforms.Add((solution, projId) =>
-            {
-                solution = solution.AddMetadataReferences(projId, new[]
-                {
-                    AssemblyReferenceHelpers.SystemRuntimeReference,
-                    AssemblyReferenceHelpers.NetStandardReference,
-
-                    // AssemblyReferenceHelpers.SystemRuntimeExtensionsReference,
-                    AssemblyReferenceHelpers.AutofacReference,
-                });
-
-                return solution;
-            });
+            // Autofac's net10.0 build needs net10.0 reference assemblies to compile against.
+            ReferenceAssemblies = new ReferenceAssemblies(
+                "net10.0",
+                new PackageIdentity("Microsoft.NETCore.App.Ref", "10.0.0"),
+                Path.Combine("ref", "net10.0"));
+            SolutionTransforms.Add((solution, projId) => solution.AddMetadataReference(projId, AssemblyReferenceHelpers.AutofacReference));
 
             // xunit diagnostics are reported in both normal and generated code
             TestBehaviors |= TestBehaviors.SkipGeneratedCodeCheck;
