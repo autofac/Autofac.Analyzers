@@ -8,43 +8,30 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Autofac.Analyzers;
 
-public class RegistrationBuilderInvocationContext
-{
-    public RegistrationBuilderInvocationContext(IMethodSymbol invokedMethod, InvocationExpressionSyntax invocation)
-    {
-        InvokedMethod = invokedMethod;
-        Invocation = invocation;
-    }
-
-    public IMethodSymbol InvokedMethod
-    {
-        get;
-    }
-
-    public InvocationExpressionSyntax Invocation
-    {
-        get;
-    }
-}
-
+/// <summary>Walks the calls made on a registration builder, following it through local variables.</summary>
 internal class RegistrationBuilderExpressionEnumerator : IEnumerator<RegistrationBuilderInvocationContext>
 {
     private readonly RegistrationSyntaxContext _registrationContext;
 
-    private InvocationExpressionSyntax _currentInvocationExpression;
-    private RegistrationBuilderInvocationContext _currentInvocationContext;
-    private ILocalSymbol _trackingSymbol;
-    private IEnumerator<SyntaxNode> _blockWalkingEnumerator;
+    private InvocationExpressionSyntax? _currentInvocationExpression;
+    private RegistrationBuilderInvocationContext? _currentInvocationContext;
+    private ILocalSymbol? _trackingSymbol;
+    private IEnumerator<SyntaxNode>? _blockWalkingEnumerator;
 
+    /// <summary>Initializes a new instance of the <see cref="RegistrationBuilderExpressionEnumerator"/> class.</summary>
+    /// <param name="registrationContext">The registration to walk.</param>
     public RegistrationBuilderExpressionEnumerator(RegistrationSyntaxContext registrationContext)
     {
         this._registrationContext = registrationContext;
     }
 
+    /// <inheritdoc/>
     public RegistrationBuilderInvocationContext Current => _currentInvocationContext;
 
+    /// <inheritdoc/>
     object IEnumerator.Current => _currentInvocationContext;
 
+    /// <inheritdoc/>
     public bool MoveNext()
     {
         // Moving to the next registration builder call involves:
@@ -75,6 +62,29 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
         }
 
         return false;
+    }
+
+    /// <inheritdoc/>
+    public void Reset()
+    {
+        _currentInvocationExpression = null;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Releases the resources used by the enumerator.</summary>
+    /// <param name="disposing"><see langword="true"/> when called from <see cref="Dispose()"/>.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _blockWalkingEnumerator?.Dispose();
+        }
     }
 
     private bool? ProcessParentNode(ref SyntaxNode nextParent)
@@ -146,7 +156,7 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
     private void HandleLocalDeclaration(LocalDeclarationStatementSyntax localDeclareSyntax, ref SyntaxNode nextParent)
     {
         var variableAssignment = localDeclareSyntax.Declaration.Variables.FirstOrDefault();
-        var declaredSymbol = _registrationContext.SemanticModel.GetDeclaredSymbol(variableAssignment) as ILocalSymbol;
+        var declaredSymbol = _registrationContext.SemanticModel.GetDeclaredSymbol(variableAssignment, _registrationContext.CancellationToken) as ILocalSymbol;
 
         // Remember the tracking symbol.
         _trackingSymbol = declaredSymbol;
@@ -159,7 +169,7 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
 
     private bool HandleAssignment(AssignmentExpressionSyntax assignment, ref SyntaxNode nextParent)
     {
-        var assignToSymbol = _registrationContext.SemanticModel.GetSymbolInfo(assignment.Left);
+        var assignToSymbol = _registrationContext.SemanticModel.GetSymbolInfo(assignment.Left, _registrationContext.CancellationToken);
 
         if (assignToSymbol.Symbol is ILocalSymbol newLocal)
         {
@@ -204,7 +214,7 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
         }
     }
 
-    private SyntaxNode GetNextStartSearchNode()
+    private SyntaxNode? GetNextStartSearchNode()
     {
         var assigningToTracker = false;
 
@@ -214,7 +224,7 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
 
             if (current is AssignmentExpressionSyntax assignExpr)
             {
-                var accessSymbolInfo = _registrationContext.SemanticModel.GetSymbolInfo(assignExpr.Left);
+                var accessSymbolInfo = _registrationContext.SemanticModel.GetSymbolInfo(assignExpr.Left, _registrationContext.CancellationToken);
 
                 if (_trackingSymbol.Equals(accessSymbolInfo.Symbol, SymbolEqualityComparer.Default))
                 {
@@ -224,7 +234,7 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
             }
             else if (current is MemberAccessExpressionSyntax accessExpr)
             {
-                var accessSymbolInfo = _registrationContext.SemanticModel.GetSymbolInfo(accessExpr.Expression);
+                var accessSymbolInfo = _registrationContext.SemanticModel.GetSymbolInfo(accessExpr.Expression, _registrationContext.CancellationToken);
 
                 if (_trackingSymbol.Equals(accessSymbolInfo.Symbol, SymbolEqualityComparer.Default))
                 {
@@ -257,24 +267,5 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
         }
 
         return false;
-    }
-
-    public void Reset()
-    {
-        _currentInvocationExpression = null;
-    }
-
-    public void Dispose()
-    {
-        Dispose(true);
-        GC.SuppressFinalize(this);
-    }
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            _blockWalkingEnumerator?.Dispose();
-        }
     }
 }

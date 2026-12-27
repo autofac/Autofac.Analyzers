@@ -10,7 +10,7 @@ internal class AssemblyReferenceHelpers
 {
 #if NETCOREAPP
     internal static readonly MetadataReference SystemRuntimeReference = GetAssemblyReference(typeof(AssemblyReferenceHelpers).Assembly.GetReferencedAssemblies(), "System.Runtime");
-    internal static readonly MetadataReference NetStandardReference = GetAssemblyReference(typeof(ContainerBuilder).Assembly.GetReferencedAssemblies(), "netstandard");
+    internal static readonly MetadataReference NetStandardReference = GetAssemblyReference(typeof(DelegateRegistrationMissingAsAnalyzer).Assembly.GetReferencedAssemblies(), "netstandard");
 #endif
 
     internal static readonly MetadataReference AutofacReference = MetadataReference.CreateFromFile(typeof(ContainerBuilder).Assembly.Location);
