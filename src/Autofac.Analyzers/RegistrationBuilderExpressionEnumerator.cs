@@ -8,7 +8,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Autofac.Analyzers;
 
-/// <summary>Walks the calls made on a registration builder, following it through local variables.</summary>
+/// <summary>
+/// Walks the calls made on a registration builder, following it through local variables.
+/// </summary>
 internal class RegistrationBuilderExpressionEnumerator : IEnumerator<RegistrationBuilderInvocationContext>
 {
     private readonly RegistrationSyntaxContext _registrationContext;
@@ -18,8 +20,12 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
     private ILocalSymbol? _trackingSymbol;
     private IEnumerator<SyntaxNode>? _blockWalkingEnumerator;
 
-    /// <summary>Initializes a new instance of the <see cref="RegistrationBuilderExpressionEnumerator"/> class.</summary>
-    /// <param name="registrationContext">The registration to walk.</param>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RegistrationBuilderExpressionEnumerator"/> class.
+    /// </summary>
+    /// <param name="registrationContext">
+    /// The registration to walk.
+    /// </param>
     public RegistrationBuilderExpressionEnumerator(RegistrationSyntaxContext registrationContext)
     {
         this._registrationContext = registrationContext;
@@ -77,8 +83,12 @@ internal class RegistrationBuilderExpressionEnumerator : IEnumerator<Registratio
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Releases the resources used by the enumerator.</summary>
-    /// <param name="disposing"><see langword="true"/> when called from <see cref="Dispose()"/>.</param>
+    /// <summary>
+    /// Releases the resources used by the enumerator.
+    /// </summary>
+    /// <param name="disposing">
+    /// <see langword="true"/> when called from <see cref="Dispose()"/>.
+    /// </param>
     protected virtual void Dispose(bool disposing)
     {
         if (disposing)

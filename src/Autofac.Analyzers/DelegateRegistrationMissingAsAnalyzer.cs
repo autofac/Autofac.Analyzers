@@ -6,13 +6,17 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Autofac.Analyzers;
 
-/// <summary>Reports delegate registrations that do not specify the service they provide with <c>As</c>.</summary>
+/// <summary>
+/// Reports delegate registrations that do not specify the service they provide with <c>As</c>.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class DelegateRegistrationMissingAsAnalyzer : BaseRegistrationAnalyzer
 {
     private const string DelegateRegistrationMethodNames = "Register";
 
-    /// <summary>Initializes a new instance of the <see cref="DelegateRegistrationMissingAsAnalyzer"/> class.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DelegateRegistrationMissingAsAnalyzer"/> class.
+    /// </summary>
     public DelegateRegistrationMissingAsAnalyzer()
         : base(Descriptors.Autofac1000_DelegateRegistrationNeedsAs)
     {

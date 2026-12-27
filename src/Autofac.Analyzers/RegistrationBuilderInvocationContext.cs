@@ -6,25 +6,37 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Autofac.Analyzers;
 
-/// <summary>Describes a call made on a registration builder.</summary>
+/// <summary>
+/// Describes a call made on a registration builder.
+/// </summary>
 public class RegistrationBuilderInvocationContext
 {
-    /// <summary>Initializes a new instance of the <see cref="RegistrationBuilderInvocationContext"/> class.</summary>
-    /// <param name="invokedMethod">The method that was invoked.</param>
-    /// <param name="invocation">The invocation syntax.</param>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RegistrationBuilderInvocationContext"/> class.
+    /// </summary>
+    /// <param name="invokedMethod">
+    /// The method that was invoked.
+    /// </param>
+    /// <param name="invocation">
+    /// The invocation syntax.
+    /// </param>
     public RegistrationBuilderInvocationContext(IMethodSymbol invokedMethod, InvocationExpressionSyntax invocation)
     {
         InvokedMethod = invokedMethod;
         Invocation = invocation;
     }
 
-    /// <summary>Gets the method that was invoked.</summary>
+    /// <summary>
+    /// Gets the method that was invoked.
+    /// </summary>
     public IMethodSymbol InvokedMethod
     {
         get;
     }
 
-    /// <summary>Gets the invocation syntax.</summary>
+    /// <summary>
+    /// Gets the invocation syntax.
+    /// </summary>
     public InvocationExpressionSyntax Invocation
     {
         get;

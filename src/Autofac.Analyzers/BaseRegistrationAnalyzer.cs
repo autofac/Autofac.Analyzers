@@ -9,17 +9,25 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Autofac.Analyzers;
 
-/// <summary>Base class for analyzers that inspect registrations made on a <c>ContainerBuilder</c>.</summary>
+/// <summary>
+/// Base class for analyzers that inspect registrations made on a <c>ContainerBuilder</c>.
+/// </summary>
 public abstract class BaseRegistrationAnalyzer : DiagnosticAnalyzer
 {
-    /// <summary>Initializes a new instance of the <see cref="BaseRegistrationAnalyzer"/> class.</summary>
-    /// <param name="diagnostic">The diagnostic the analyzer reports.</param>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BaseRegistrationAnalyzer"/> class.
+    /// </summary>
+    /// <param name="diagnostic">
+    /// The diagnostic the analyzer reports.
+    /// </param>
     protected BaseRegistrationAnalyzer(DiagnosticDescriptor diagnostic)
     {
         SupportedDiagnostics = ImmutableArray.Create(diagnostic);
     }
 
-    /// <summary>Gets the diagnostics this analyzer supports.</summary>
+    /// <summary>
+    /// Gets the diagnostics this analyzer supports.
+    /// </summary>
     public sealed override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
     {
         get;
@@ -81,7 +89,11 @@ public abstract class BaseRegistrationAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    /// <summary>Analyzes a registration that starts at a <c>ContainerBuilder</c> method call.</summary>
-    /// <param name="registrationContext">The context describing the registration.</param>
+    /// <summary>
+    /// Analyzes a registration that starts at a <c>ContainerBuilder</c> method call.
+    /// </summary>
+    /// <param name="registrationContext">
+    /// The context describing the registration.
+    /// </param>
     protected abstract void Analyze(RegistrationSyntaxContext registrationContext);
 }
